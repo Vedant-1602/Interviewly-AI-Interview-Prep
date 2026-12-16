@@ -1,0 +1,6 @@
+{
+  "name": "Interviewly - AI Mock Interview & Career Coach",
+  "description": "Master job interviews with AI-guided mock interviews, rubric-based feedback, resume parsing, and personalized career coaching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
