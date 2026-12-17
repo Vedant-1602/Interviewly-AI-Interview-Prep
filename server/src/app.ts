@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import http from 'http';
 import path from 'path';
 import { env } from './config/env.ts';
 import { isGeminiConfigured } from './config/gemini.ts';
@@ -49,11 +50,16 @@ export function createApp() {
 
 export async function startServer() {
   const app = createApp();
+  const httpServer = http.createServer(app);
 
   if (!env.isProduction) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        // Share the Express HTTP server so Vite HMR/WebSocket does not bind standalone port 24678.
+        ws: process.env.DISABLE_HMR === 'true' ? false : { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -65,7 +71,7 @@ export async function startServer() {
     });
   }
 
-  return app.listen(env.port, '0.0.0.0', () => {
+  return httpServer.listen(env.port, '0.0.0.0', () => {
     console.log(
       `AI Resume Builder & Interviewly server running on http://localhost:${env.port} (Gemini AI: ${
         isGeminiConfigured() ? `Configured [${env.geminiModel}]` : 'API Key Not Configured'
